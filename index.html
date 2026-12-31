@@ -1,0 +1,772 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Allenamento Ear Training</title>
+    <meta name="theme-color" content="#191b1e" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Ear Training" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #e9ebe4;
+        --surface: #fbfbf7;
+        --surface-2: #f0f1ea;
+        --ink: #191b1e;
+        --muted: #5b615c;
+        --line: #d3d7cc;
+        --accent: #8f6414;
+        --accent-strong: #191b1e;
+        --accent-soft: #f3e8cf;
+        --good: #1e5c43;
+        --good-soft: #e0efe4;
+        --bad: #9c2b2e;
+        --bad-soft: #f7e3e0;
+        --key-white: #fdfdf9;
+        --key-black: #17181c;
+        --shadow: 0 18px 44px rgba(25, 27, 30, 0.13);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #101216;
+          --surface: #1a1d23;
+          --surface-2: #22262f;
+          --ink: #f2efe4;
+          --muted: #a9aeb6;
+          --line: #30353f;
+          --accent: #d9a84e;
+          --accent-strong: #d9a84e;
+          --accent-soft: #332a17;
+          --good: #7fd3a8;
+          --good-soft: #173528;
+          --bad: #f19a96;
+          --bad-soft: #3d1e20;
+          --key-white: #e8e6dc;
+          --key-black: #0b0c0f;
+          --shadow: 0 18px 44px rgba(0, 0, 0, 0.42);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+        line-height: 1.45;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+      button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+      .wrap { max-width: 760px; margin: 0 auto; padding: 20px 16px 40px; }
+
+      /* Decorative keyboard strip */
+      .keys {
+        position: relative; height: 58px; border-radius: 14px 14px 0 0; overflow: hidden;
+        display: flex; background: var(--key-white);
+        border: 1px solid var(--line); border-bottom: none;
+      }
+      .keys .white { flex: 1 1 0; border-right: 1px solid rgba(25,27,30,.16); }
+      .keys .white:last-child { border-right: none; }
+      .keys .black {
+        position: absolute; top: 0; height: 62%; background: var(--key-black);
+        border-radius: 0 0 4px 4px; transform: translateX(-50%);
+      }
+
+      .card {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: 0 0 22px 22px; box-shadow: var(--shadow);
+        padding: clamp(20px, 5vw, 36px);
+      }
+      .card.plain { border-radius: 22px; }
+
+      h1 {
+        font-family: "Newsreader", Georgia, serif; font-weight: 600;
+        font-size: clamp(1.9rem, 7vw, 2.7rem); line-height: 1.08; margin: 0 0 10px;
+        letter-spacing: -0.01em;
+      }
+      h1 em { font-style: italic; color: var(--accent); }
+      .lede { color: var(--muted); font-size: 1.05rem; margin: 0 0 26px; max-width: 34em; }
+
+      .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+      @media (max-width: 520px) { .mode-grid { grid-template-columns: 1fr; } }
+      .mode {
+        text-align: left; background: var(--surface-2); color: var(--ink);
+        border: 2px solid var(--line); border-radius: 16px; padding: 18px;
+        min-height: 118px; display: flex; flex-direction: column; gap: 6px;
+        transition: border-color .15s ease, background .15s ease;
+      }
+      .mode .mode-title { font-size: 1.22rem; font-weight: 800; display: flex; align-items: center; gap: 10px; }
+      .mode .mode-desc { color: var(--muted); font-size: .95rem; }
+      .mode .dot {
+        width: 20px; height: 20px; border-radius: 50%; flex: none;
+        border: 2px solid var(--muted); position: relative;
+      }
+      .mode[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+      .mode[aria-pressed="true"] .dot { border-color: var(--accent); }
+      .mode[aria-pressed="true"] .dot::after {
+        content: ""; position: absolute; inset: 3px; border-radius: 50%; background: var(--accent);
+      }
+
+      .primary {
+        width: 100%; min-height: 60px; border: none; border-radius: 16px;
+        background: var(--accent-strong); color: var(--surface);
+        font-size: 1.15rem; font-weight: 800; letter-spacing: .01em;
+        transition: transform .1s ease, opacity .15s ease;
+      }
+      @media (prefers-color-scheme: dark) { .primary { color: #17181c; } }
+      .primary:active { transform: scale(.985); }
+      .tip { color: var(--muted); font-size: .92rem; text-align: center; margin: 16px 0 0; }
+
+      /* Quiz */
+      .quiz-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+      .quiz-meta { font-weight: 700; font-size: 1rem; }
+      .quiz-meta .of { color: var(--muted); font-weight: 500; }
+      .score {
+        font-weight: 800; background: var(--accent-soft); color: var(--accent);
+        border-radius: 999px; padding: 5px 14px; font-size: .95rem; white-space: nowrap;
+      }
+      .progress { display: flex; gap: 5px; margin: 14px 0 24px; }
+      .progress span { flex: 1; height: 6px; border-radius: 3px; background: var(--line); }
+      .progress span.done-good { background: var(--good); }
+      .progress span.done-bad { background: var(--bad); }
+      .progress span.current { background: var(--accent); }
+
+      .prompt-label {
+        text-transform: uppercase; letter-spacing: .12em; font-size: .78rem;
+        font-weight: 800; color: var(--accent); margin: 0 0 4px; text-align: center;
+      }
+      .prompt {
+        font-family: "Newsreader", Georgia, serif; font-weight: 600; text-align: center;
+        font-size: clamp(1.5rem, 6vw, 2rem); line-height: 1.15; margin: 0 0 22px;
+      }
+
+      .listen { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-bottom: 26px; }
+      .play-btn {
+        width: 92px; height: 92px; border-radius: 50%; border: 2px solid var(--accent);
+        background: var(--accent-soft); color: var(--accent);
+        display: grid; place-items: center;
+        transition: transform .1s ease, opacity .15s ease;
+      }
+      .play-btn:active { transform: scale(.96); }
+      .play-btn:disabled { opacity: .55; cursor: default; }
+      .play-btn svg { width: 38px; height: 38px; }
+      .listen-label { font-weight: 700; color: var(--muted); min-height: 1.4em; }
+      .bars { display: flex; align-items: flex-end; gap: 4px; height: 22px; }
+      .bars i { width: 5px; border-radius: 3px; background: var(--accent); height: 6px; opacity: .35; }
+      .bars.playing i { opacity: 1; animation: bounce .7s ease-in-out infinite alternate; }
+      .bars i:nth-child(2) { animation-delay: .12s; }
+      .bars i:nth-child(3) { animation-delay: .24s; }
+      .bars i:nth-child(4) { animation-delay: .36s; }
+      .bars i:nth-child(5) { animation-delay: .48s; }
+      @keyframes bounce { from { height: 6px; } to { height: 22px; } }
+      @media (prefers-reduced-motion: reduce) {
+        .bars.playing i { animation: none; height: 14px; }
+        .primary, .play-btn, .mode { transition: none; }
+      }
+
+      .options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .option {
+        min-height: 78px; border-radius: 16px; border: 2px solid var(--line);
+        background: var(--surface-2); color: var(--ink); padding: 12px 14px;
+        text-align: left; display: flex; flex-direction: column; justify-content: center; gap: 2px;
+        transition: border-color .15s ease, background .15s ease;
+      }
+      .option:not(:disabled):hover { border-color: var(--accent); }
+      .option .opt-name { font-size: 1.12rem; font-weight: 800; line-height: 1.2; }
+      .option .opt-sub { color: var(--muted); font-size: .86rem; }
+      .option:disabled { cursor: default; opacity: .75; }
+      .option.is-correct { border-color: var(--good); background: var(--good-soft); opacity: 1; }
+      .option.is-wrong { border-color: var(--bad); background: var(--bad-soft); opacity: 1; }
+      .option .mark { font-weight: 800; font-size: .9rem; }
+      .option.is-correct .mark { color: var(--good); }
+      .option.is-wrong .mark { color: var(--bad); }
+
+      .feedback {
+        margin-top: 18px; border-radius: 16px; padding: 18px;
+        border: 2px solid var(--line); background: var(--surface-2);
+      }
+      .feedback.good { border-color: var(--good); background: var(--good-soft); }
+      .feedback.bad { border-color: var(--bad); background: var(--bad-soft); }
+      .feedback .verdict { font-size: 1.2rem; font-weight: 800; margin: 0 0 4px; }
+      .feedback.good .verdict { color: var(--good); }
+      .feedback.bad .verdict { color: var(--bad); }
+      .feedback .detail { margin: 0; font-size: 1.02rem; }
+      .feedback .notes {
+        font-family: "Newsreader", Georgia, serif; font-size: 1.45rem; font-weight: 600;
+        margin: 8px 0 0; letter-spacing: .01em;
+      }
+      .next-btn { margin-top: 16px; }
+
+      .quiz-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 22px; }
+      .ghost {
+        background: none; border: none; color: var(--muted); font-weight: 700;
+        min-height: 44px; padding: 8px 10px; border-radius: 10px; text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      .keys-hint { color: var(--muted); font-size: .85rem; }
+      @media (max-width: 620px) { .keys-hint { display: none; } }
+
+      /* Summary */
+      .summary-score { text-align: center; margin-bottom: 8px; }
+      .summary-score .big {
+        font-family: "Newsreader", Georgia, serif; font-weight: 600;
+        font-size: clamp(3.4rem, 14vw, 4.6rem); line-height: 1;
+      }
+      .summary-score .big .den { color: var(--muted); font-size: .55em; }
+      .summary-msg { text-align: center; color: var(--muted); font-size: 1.05rem; margin: 0 auto 26px; max-width: 30em; }
+      .review { list-style: none; margin: 0 0 26px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+      .review li {
+        display: flex; gap: 12px; align-items: baseline; padding: 12px 14px;
+        border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2);
+        font-size: .98rem;
+      }
+      .review .r-mark { font-weight: 800; flex: none; width: 1.2em; text-align: center; }
+      .review li.ok .r-mark { color: var(--good); }
+      .review li.ko .r-mark { color: var(--bad); }
+      .review .r-main { font-weight: 700; }
+      .review .r-sub { color: var(--muted); }
+      .summary-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      @media (max-width: 520px) { .summary-actions { grid-template-columns: 1fr; } }
+      .secondary {
+        min-height: 60px; border-radius: 16px; border: 2px solid var(--line);
+        background: var(--surface-2); color: var(--ink); font-size: 1.05rem; font-weight: 800;
+      }
+      [hidden] { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <div class="keys" id="keys" aria-hidden="true"></div>
+
+      <!-- Home / scelta modalità -->
+      <section class="card" id="screen-home">
+        <h1>Ascolta. Riconosci. <em>Rispondi.</em></h1>
+        <p class="lede">
+          Dieci domande per sessione, con suono di pianoforte. Scegli cosa allenare:
+          puoi riascoltare ogni suono quante volte vuoi prima di rispondere.
+        </p>
+        <div class="mode-grid" role="group" aria-label="Modalità di allenamento">
+          <button type="button" class="mode" id="mode-intervals" aria-pressed="true">
+            <span class="mode-title"><span class="dot" aria-hidden="true"></span>Intervalli melodici</span>
+            <span class="mode-desc">Due note in successione, ascendenti o discendenti, dalla seconda minore all’ottava.</span>
+          </button>
+          <button type="button" class="mode" id="mode-chords" aria-pressed="false">
+            <span class="mode-title"><span class="dot" aria-hidden="true"></span>Accordi</span>
+            <span class="mode-desc">Una triade in posizione fondamentale: maggiore, minore, diminuita o aumentata.</span>
+          </button>
+        </div>
+        <button type="button" class="primary" id="start-btn">Inizia la sessione</button>
+        <p class="tip">Se puoi, usa le cuffie: gli intervalli si distinguono molto meglio.</p>
+      </section>
+
+      <!-- Quiz -->
+      <section class="card" id="screen-quiz" hidden>
+        <div class="quiz-top">
+          <span class="quiz-meta" id="quiz-meta">Domanda 1 <span class="of">di 10</span></span>
+          <span class="score" id="score" aria-live="polite">Punteggio: 0</span>
+        </div>
+        <div class="progress" id="progress" aria-hidden="true"></div>
+
+        <p class="prompt-label" id="prompt-label">Intervallo melodico</p>
+        <h2 class="prompt" id="prompt">Che intervallo hai ascoltato?</h2>
+
+        <div class="listen">
+          <button type="button" class="play-btn" id="play-btn" aria-label="Riascolta il suono">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"></path>
+              <path d="M15.5 8.5a5 5 0 0 1 0 7"></path>
+              <path d="M18.4 5.6a9 9 0 0 1 0 12.8"></path>
+            </svg>
+          </button>
+          <div class="bars" id="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <span class="listen-label" id="listen-label">Tocca per riascoltare</span>
+        </div>
+
+        <div class="options" id="options"></div>
+
+        <div class="feedback" id="feedback" hidden aria-live="polite">
+          <p class="verdict" id="verdict"></p>
+          <p class="detail" id="feedback-detail"></p>
+          <p class="notes" id="feedback-notes"></p>
+          <button type="button" class="primary next-btn" id="next-btn">Prossima domanda</button>
+        </div>
+
+        <div class="quiz-foot">
+          <button type="button" class="ghost" id="quit-btn">Interrompi la sessione</button>
+          <span class="keys-hint">Tasti 1–4 per rispondere · R per riascoltare</span>
+        </div>
+      </section>
+
+      <!-- Riepilogo -->
+      <section class="card" id="screen-summary" hidden>
+        <p class="prompt-label" id="summary-label">Sessione completata</p>
+        <div class="summary-score">
+          <span class="big"><span id="final-score">0</span><span class="den"> / 10</span></span>
+        </div>
+        <p class="summary-msg" id="summary-msg"></p>
+        <ol class="review" id="review"></ol>
+        <div class="summary-actions">
+          <button type="button" class="primary" id="restart-btn">Ricomincia</button>
+          <button type="button" class="secondary" id="change-mode-btn">Cambia modalità</button>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      "use strict";
+
+      /* ---------- Dati musicali ---------- */
+      var INTERVALS = [
+        { semi: 1,  degree: 2, name: "Seconda minore",    abbr: "2m" },
+        { semi: 2,  degree: 2, name: "Seconda maggiore",  abbr: "2M" },
+        { semi: 3,  degree: 3, name: "Terza minore",      abbr: "3m" },
+        { semi: 4,  degree: 3, name: "Terza maggiore",    abbr: "3M" },
+        { semi: 5,  degree: 4, name: "Quarta giusta",     abbr: "4G" },
+        { semi: 6,  degree: 4, name: "Quarta aumentata",  abbr: "tritono" },
+        { semi: 7,  degree: 5, name: "Quinta giusta",     abbr: "5G" },
+        { semi: 8,  degree: 6, name: "Sesta minore",      abbr: "6m" },
+        { semi: 9,  degree: 6, name: "Sesta maggiore",    abbr: "6M" },
+        { semi: 10, degree: 7, name: "Settima minore",    abbr: "7m" },
+        { semi: 11, degree: 7, name: "Settima maggiore",  abbr: "7M" },
+        { semi: 12, degree: 8, name: "Ottava giusta",     abbr: "8G" }
+      ];
+      var CHORDS = [
+        { quality: "maggiore",  name: "Maggiore",  steps: [0, 4, 7], sub: "terza maggiore · quinta giusta" },
+        { quality: "minore",    name: "Minore",    steps: [0, 3, 7], sub: "terza minore · quinta giusta" },
+        { quality: "diminuita", name: "Diminuita", steps: [0, 3, 6], sub: "terza minore · quinta diminuita" },
+        { quality: "aumentata", name: "Aumentata", steps: [0, 4, 8], sub: "terza maggiore · quinta aumentata" }
+      ];
+      var LETTERS = ["Do", "Re", "Mi", "Fa", "Sol", "La", "Si"];
+      var NATURAL_PC = [0, 2, 4, 5, 7, 9, 11];
+      var TOTAL = 10;
+
+      /* ---------- Utilità ---------- */
+      function randInt(min, max) { return min + Math.floor(Math.random() * (max - min + 1)); }
+      function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+      function shuffle(arr) {
+        var a = arr.slice();
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+      }
+      function isNatural(midi) { return NATURAL_PC.indexOf(((midi % 12) + 12) % 12) !== -1; }
+      function naturalsBetween(lo, hi) {
+        var out = [];
+        for (var m = lo; m <= hi; m++) if (isNatural(m)) out.push(m);
+        return out;
+      }
+      // Nome italiano di una nota dato il MIDI di partenza (naturale) e lo
+      // spostamento in gradi della scala (0 = stessa lettera, 2 = terza, ...).
+      function noteName(rootMidi, letterSteps, midi) {
+        var rootPc = ((rootMidi % 12) + 12) % 12;
+        var rootLetter = NATURAL_PC.indexOf(rootPc);
+        var rootOctave = Math.floor(rootMidi / 12) - 1;
+        var letterIdx = rootLetter + letterSteps;
+        var octave = rootOctave + Math.floor(letterIdx / 7);
+        var letter = ((letterIdx % 7) + 7) % 7;
+        var pc = ((midi % 12) + 12) % 12;
+        var diff = ((pc - NATURAL_PC[letter] + 18) % 12) - 6;
+        var acc = diff === -2 ? "𝄫" : diff === -1 ? "♭" : diff === 1 ? "♯" : diff === 2 ? "𝄪" : "";
+        return { text: LETTERS[letter] + acc + octave, accidental: diff };
+      }
+
+      /* ---------- Audio: pianoforte sintetizzato ---------- */
+      var audioCtx = null, master = null, reverbSend = null, activeVoices = [];
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AC();
+          var comp = audioCtx.createDynamicsCompressor();
+          comp.threshold.value = -18; comp.ratio.value = 4;
+          comp.connect(audioCtx.destination);
+          master = audioCtx.createGain();
+          master.gain.value = 0.9;
+          master.connect(comp);
+          // Riverbero semplice da impulso generato
+          var verb = audioCtx.createConvolver();
+          var len = Math.floor(audioCtx.sampleRate * 1.8);
+          var impulse = audioCtx.createBuffer(2, len, audioCtx.sampleRate);
+          for (var ch = 0; ch < 2; ch++) {
+            var data = impulse.getChannelData(ch);
+            for (var i = 0; i < len; i++) {
+              data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6);
+            }
+          }
+          verb.buffer = impulse;
+          var verbGain = audioCtx.createGain();
+          verbGain.gain.value = 0.32;
+          verb.connect(verbGain); verbGain.connect(comp);
+          reverbSend = audioCtx.createGain();
+          reverbSend.gain.value = 1;
+          reverbSend.connect(verb);
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        return audioCtx;
+      }
+
+      function stopVoices() {
+        if (!audioCtx) return;
+        var now = audioCtx.currentTime;
+        activeVoices.forEach(function (v) {
+          try {
+            v.gain.gain.cancelScheduledValues(now);
+            v.gain.gain.setTargetAtTime(0.0001, now, 0.03);
+            v.oscs.forEach(function (o) { try { o.stop(now + 0.25); } catch (e) {} });
+          } catch (e) {}
+        });
+        activeVoices = [];
+      }
+
+      function playNote(midi, when, velocity) {
+        var ctx = audioCtx;
+        var freq = 440 * Math.pow(2, (midi - 69) / 12);
+        var voiceGain = ctx.createGain();
+        voiceGain.gain.value = 1;
+        var filter = ctx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.Q.value = 0.4;
+        var cutoff = Math.min(9000, Math.max(1200, freq * 9));
+        filter.frequency.setValueAtTime(cutoff, when);
+        filter.frequency.exponentialRampToValueAtTime(Math.max(500, cutoff * 0.32), when + 1.6);
+        filter.connect(voiceGain);
+        voiceGain.connect(master);
+        voiceGain.connect(reverbSend);
+
+        var harmonics = [1, 0.52, 0.27, 0.14, 0.07, 0.035];
+        var oscs = [];
+        var baseTau = midi < 55 ? 1.15 : midi < 67 ? 0.9 : 0.65;
+        harmonics.forEach(function (amp, idx) {
+          var n = idx + 1;
+          var osc = ctx.createOscillator();
+          osc.type = "sine";
+          // Leggera inarmonicità, come nelle corde reali
+          osc.frequency.value = freq * n * Math.sqrt(1 + 0.00022 * n * n);
+          var g = ctx.createGain();
+          var peak = velocity * amp;
+          g.gain.setValueAtTime(0, when);
+          g.gain.linearRampToValueAtTime(peak, when + 0.004);
+          g.gain.setTargetAtTime(0.0001, when + 0.01, baseTau / (1 + idx * 0.85));
+          osc.connect(g); g.connect(filter);
+          osc.start(when);
+          osc.stop(when + 4.2);
+          oscs.push(osc);
+        });
+
+        // Rumore del martelletto
+        var noiseLen = Math.floor(ctx.sampleRate * 0.045);
+        var noiseBuf = ctx.createBuffer(1, noiseLen, ctx.sampleRate);
+        var nd = noiseBuf.getChannelData(0);
+        for (var i = 0; i < noiseLen; i++) nd[i] = (Math.random() * 2 - 1) * (1 - i / noiseLen);
+        var noise = ctx.createBufferSource();
+        noise.buffer = noiseBuf;
+        var bp = ctx.createBiquadFilter();
+        bp.type = "bandpass";
+        bp.frequency.value = Math.min(6000, freq * 4 + 900);
+        bp.Q.value = 0.8;
+        var ng = ctx.createGain();
+        ng.gain.setValueAtTime(velocity * 0.16, when);
+        ng.gain.exponentialRampToValueAtTime(0.0001, when + 0.05);
+        noise.connect(bp); bp.connect(ng); ng.connect(voiceGain);
+        noise.start(when);
+        oscs.push(noise);
+
+        activeVoices.push({ gain: voiceGain, oscs: oscs });
+      }
+
+      /* ---------- Stato ---------- */
+      var mode = "intervals";
+      var questionIndex = 0, score = 0, answered = false, current = null, answersLog = [], lastKey = "";
+      var playTimer = null;
+
+      var $ = function (id) { return document.getElementById(id); };
+      var screens = { home: $("screen-home"), quiz: $("screen-quiz"), summary: $("screen-summary") };
+      function show(name) {
+        Object.keys(screens).forEach(function (k) { screens[k].hidden = k !== name; });
+        window.scrollTo({ top: 0 });
+      }
+
+      /* Tastiera decorativa */
+      (function buildKeys() {
+        var keys = $("keys"), whites = 15, blackAfter = [0, 1, 3, 4, 5]; // Do Re Fa Sol La
+        for (var i = 0; i < whites; i++) {
+          var w = document.createElement("div");
+          w.className = "white";
+          keys.appendChild(w);
+        }
+        for (var j = 0; j < whites - 1; j++) {
+          if (blackAfter.indexOf(j % 7) === -1) continue;
+          var b = document.createElement("div");
+          b.className = "black";
+          b.style.left = ((j + 1) / whites * 100) + "%";
+          b.style.width = (100 / whites * 0.58) + "%";
+          keys.appendChild(b);
+        }
+      })();
+
+      /* ---------- Generazione domande ---------- */
+      function makeIntervalQuestion() {
+        var iv, direction, start, key, guard = 0;
+        do {
+          iv = pick(INTERVALS);
+          direction = Math.random() < 0.5 ? 1 : -1;
+          if (direction === 1) {
+            start = pick(naturalsBetween(55, 65).filter(function (m) { return m + iv.semi <= 76; }));
+          } else {
+            start = pick(naturalsBetween(64, 74).filter(function (m) { return m - iv.semi >= 53; }));
+          }
+          key = iv.semi + ":" + direction + ":" + start;
+          guard++;
+        } while (key === lastKey && guard < 20);
+        lastKey = key;
+        var target = start + direction * iv.semi;
+        var letterSteps = direction * (iv.degree - 1);
+        var notes = [noteName(start, 0, start).text, noteName(start, letterSteps, target).text];
+
+        // Distrattori vicini, per rendere l'ascolto più impegnativo
+        var near = INTERVALS.filter(function (o) {
+          return o.semi !== iv.semi && Math.abs(o.semi - iv.semi) <= 4;
+        });
+        var options = shuffle([iv].concat(shuffle(near).slice(0, 3)));
+        return {
+          kind: "interval",
+          notesMidi: [start, target],
+          correctName: iv.name,
+          options: options.map(function (o) {
+            return { name: o.name, sub: o.abbr, correct: o.semi === iv.semi };
+          }),
+          detail: "Era " + (iv.semi === 12 ? "un’" : "una ") + iv.name.toLowerCase() + (direction === 1 ? " ascendente" : " discendente") +
+                  " (" + iv.semi + (iv.semi === 1 ? " semitono" : " semitoni") + ").",
+          notesText: notes[0] + "  →  " + notes[1],
+          reviewText: iv.name + (direction === 1 ? " ascendente" : " discendente") + " · " + notes[0] + " → " + notes[1]
+        };
+      }
+
+      function makeChordQuestion() {
+        var chord, root, names, key, guard = 0;
+        do {
+          chord = pick(CHORDS);
+          root = pick(naturalsBetween(50, 62));
+          names = chord.steps.map(function (step, i) {
+            return noteName(root, i * 2, root + step);
+          });
+          key = chord.quality + ":" + root;
+          guard++;
+        } while ((key === lastKey || names.some(function (n) { return Math.abs(n.accidental) > 1; })) && guard < 40);
+        lastKey = key;
+        var noteTexts = names.map(function (n) { return n.text.replace(/\d+$/, ""); });
+        return {
+          kind: "chord",
+          notesMidi: chord.steps.map(function (s) { return root + s; }),
+          correctName: chord.name,
+          options: shuffle(CHORDS).map(function (c) {
+            return { name: c.name, sub: c.sub, correct: c.quality === chord.quality };
+          }),
+          detail: "Era una triade " + chord.quality + " in posizione fondamentale.",
+          notesText: noteTexts.join("  ·  "),
+          reviewText: "Triade " + chord.quality + " · " + noteTexts.join("–")
+        };
+      }
+
+      /* ---------- Riproduzione ---------- */
+      function playCurrent() {
+        if (!current) return;
+        ensureAudio();
+        stopVoices();
+        var t = audioCtx.currentTime + 0.06;
+        var busyMs;
+        if (current.kind === "interval") {
+          playNote(current.notesMidi[0], t, 0.5);
+          playNote(current.notesMidi[1], t + 1.0, 0.5);
+          busyMs = 1750;
+        } else {
+          current.notesMidi.forEach(function (m, i) {
+            playNote(m, t + i * 0.012, i === 0 ? 0.42 : 0.36);
+          });
+          busyMs = 1500;
+        }
+        var btn = $("play-btn"), bars = $("bars"), label = $("listen-label");
+        btn.disabled = true;
+        bars.classList.add("playing");
+        label.textContent = "In ascolto…";
+        clearTimeout(playTimer);
+        playTimer = setTimeout(function () {
+          btn.disabled = false;
+          bars.classList.remove("playing");
+          label.textContent = answered ? "Riascolta per confrontare" : "Tocca per riascoltare";
+        }, busyMs);
+      }
+
+      /* ---------- Flusso sessione ---------- */
+      function renderProgress() {
+        var p = $("progress");
+        p.innerHTML = "";
+        for (var i = 0; i < TOTAL; i++) {
+          var s = document.createElement("span");
+          if (i < answersLog.length) s.className = answersLog[i].ok ? "done-good" : "done-bad";
+          else if (i === questionIndex) s.className = "current";
+          p.appendChild(s);
+        }
+      }
+
+      function startSession() {
+        ensureAudio();
+        questionIndex = 0; score = 0; answersLog = []; lastKey = "";
+        show("quiz");
+        nextQuestion();
+      }
+
+      function nextQuestion() {
+        answered = false;
+        current = mode === "intervals" ? makeIntervalQuestion() : makeChordQuestion();
+        $("quiz-meta").innerHTML = "Domanda " + (questionIndex + 1) + ' <span class="of">di ' + TOTAL + "</span>";
+        $("score").textContent = "Punteggio: " + score;
+        $("prompt-label").textContent = mode === "intervals" ? "Intervallo melodico" : "Triade in posizione fondamentale";
+        $("prompt").textContent = mode === "intervals" ? "Che intervallo hai ascoltato?" : "Che tipo di triade hai ascoltato?";
+        $("feedback").hidden = true;
+        renderProgress();
+
+        var box = $("options");
+        box.innerHTML = "";
+        current.options.forEach(function (opt, i) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "option";
+          b.innerHTML = '<span class="opt-name"></span><span class="opt-sub"></span>';
+          b.querySelector(".opt-name").textContent = opt.name;
+          b.querySelector(".opt-sub").textContent = opt.sub;
+          b.addEventListener("click", function () { answer(i, b); });
+          box.appendChild(b);
+        });
+        playCurrent();
+      }
+
+      function answer(index, btn) {
+        if (answered) return;
+        answered = true;
+        var chosen = current.options[index];
+        var ok = chosen.correct;
+        if (ok) score++;
+        answersLog.push({ ok: ok, reviewText: current.reviewText, chosenName: chosen.name });
+        $("score").textContent = "Punteggio: " + score;
+        renderProgress();
+
+        var buttons = $("options").querySelectorAll(".option");
+        buttons.forEach(function (b, i) {
+          b.disabled = true;
+          if (current.options[i].correct) {
+            b.classList.add("is-correct");
+            var m = document.createElement("span");
+            m.className = "mark"; m.textContent = "✓ Risposta corretta";
+            b.appendChild(m);
+          } else if (i === index) {
+            b.classList.add("is-wrong");
+            var m2 = document.createElement("span");
+            m2.className = "mark"; m2.textContent = "✕ La tua risposta";
+            b.appendChild(m2);
+          }
+        });
+
+        var fb = $("feedback");
+        fb.hidden = false;
+        fb.className = "feedback " + (ok ? "good" : "bad");
+        $("verdict").textContent = ok ? "Esatto!" : "Non proprio.";
+        $("feedback-detail").textContent = ok
+          ? current.detail
+          : current.detail + " Hai scelto: " + chosen.name.toLowerCase() + ".";
+        $("feedback-notes").textContent = current.notesText;
+        $("next-btn").textContent = questionIndex === TOTAL - 1 ? "Vedi il riepilogo" : "Prossima domanda";
+        $("listen-label").textContent = "Riascolta per confrontare";
+        $("next-btn").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
+      function showSummary() {
+        stopVoices();
+        show("summary");
+        $("summary-label").textContent =
+          (mode === "intervals" ? "Intervalli melodici" : "Accordi") + " · sessione completata";
+        $("final-score").textContent = score;
+        var msg;
+        if (score === 10) msg = "Sessione perfetta: orecchio finissimo. Prova l’altra modalità per cambiare prospettiva.";
+        else if (score >= 8) msg = "Ottimo lavoro: quasi tutto giusto. Rivedi gli errori qui sotto e riprova.";
+        else if (score >= 6) msg = "Buona base. Gli errori qui sotto ti dicono su quali suoni concentrarti.";
+        else if (score >= 4) msg = "Stai costruendo l’orecchio: riascolta con calma, magari cantando le note prima di rispondere.";
+        else msg = "Ogni orecchio si allena un suono alla volta: ricomincia e usa il riascolto senza fretta.";
+        $("summary-msg").textContent = msg;
+
+        var list = $("review");
+        list.innerHTML = "";
+        answersLog.forEach(function (h) {
+          var li = document.createElement("li");
+          li.className = h.ok ? "ok" : "ko";
+          var mark = document.createElement("span");
+          mark.className = "r-mark";
+          mark.textContent = h.ok ? "✓" : "✕";
+          var body = document.createElement("span");
+          var main = document.createElement("span");
+          main.className = "r-main";
+          main.textContent = h.reviewText;
+          body.appendChild(main);
+          if (!h.ok) {
+            var sub = document.createElement("span");
+            sub.className = "r-sub";
+            sub.textContent = " — hai risposto: " + h.chosenName.toLowerCase();
+            body.appendChild(sub);
+          }
+          li.appendChild(mark);
+          li.appendChild(body);
+          list.appendChild(li);
+        });
+      }
+
+      /* ---------- Eventi ---------- */
+      function setMode(m) {
+        mode = m;
+        $("mode-intervals").setAttribute("aria-pressed", m === "intervals" ? "true" : "false");
+        $("mode-chords").setAttribute("aria-pressed", m === "chords" ? "true" : "false");
+      }
+      $("mode-intervals").addEventListener("click", function () { setMode("intervals"); });
+      $("mode-chords").addEventListener("click", function () { setMode("chords"); });
+      $("start-btn").addEventListener("click", startSession);
+      $("play-btn").addEventListener("click", playCurrent);
+      $("next-btn").addEventListener("click", function () {
+        ensureAudio();
+        if (questionIndex === TOTAL - 1) { showSummary(); return; }
+        questionIndex++;
+        nextQuestion();
+      });
+      $("quit-btn").addEventListener("click", function () { stopVoices(); show("home"); });
+      $("restart-btn").addEventListener("click", startSession);
+      $("change-mode-btn").addEventListener("click", function () { show("home"); });
+
+      document.addEventListener("keydown", function (e) {
+        if (screens.quiz.hidden) return;
+        if (e.key >= "1" && e.key <= "4" && !answered) {
+          var btns = $("options").querySelectorAll(".option");
+          var i = Number(e.key) - 1;
+          if (btns[i]) answer(i, btns[i]);
+        } else if ((e.key === "r" || e.key === "R") && !$("play-btn").disabled) {
+          playCurrent();
+        } else if (e.key === "Enter" && answered && document.activeElement.tagName !== "BUTTON") {
+          $("next-btn").click();
+        }
+      });
+    </script>
+  </body>
+</html>

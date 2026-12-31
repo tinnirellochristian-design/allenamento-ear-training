@@ -1,0 +1,14 @@
+{
+  "name": "Allenamento Ear Training",
+  "short_name": "Ear Training",
+  "description": "Allenamento interattivo di Ear Training: intervalli melodici e triadi.",
+  "lang": "it",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#e9ebe4",
+  "theme_color": "#191b1e",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
